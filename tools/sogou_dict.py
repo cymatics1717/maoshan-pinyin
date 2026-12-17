@@ -144,20 +144,36 @@ def cache_path(cache_dir, url):
 
 
 def download_cached(url, cache_dir=None, refresh=False):
-    """Downloads url, reusing a previously cached copy when possible."""
+    """Downloads url, reusing a previously cached copy when possible.
+
+    Cache problems (unreadable or unwritable directory, full disk) only log a
+    warning: the downloaded data is still returned so one bad entry cannot
+    abort a batch import.
+    """
     path = cache_path(cache_dir, url) if cache_dir else None
     if path and not refresh and os.path.exists(path):
-        log("cache hit: %s" % url)
-        with open(path, "rb") as fp:
-            return fp.read()
+        try:
+            with open(path, "rb") as fp:
+                data = fp.read()
+            log("cache hit: %s" % url)
+            return data
+        except OSError as error:
+            log("cache read failed (%s): %s" % (path, error))
     data = http_get(url)
     if path:
-        os.makedirs(cache_dir, exist_ok=True)
         tmp = path + ".part"
-        with open(tmp, "wb") as fp:
-            fp.write(data)
-        os.replace(tmp, path)
-        log("cached: %s" % url)
+        try:
+            os.makedirs(cache_dir, exist_ok=True)
+            with open(tmp, "wb") as fp:
+                fp.write(data)
+            os.replace(tmp, path)
+            log("cached: %s" % url)
+        except OSError as error:
+            log("cache write failed (%s): %s" % (path, error))
+            try:
+                os.unlink(tmp)
+            except OSError:
+                pass
     return data
 
 
@@ -401,7 +417,11 @@ def fetch_categories(category_ids, per_category=10):
             url = "%s/dict/cate/index/%s/download" % (SOGOU_HOST, cid)
             if page_no > 1:
                 url += "/%d" % page_no
-            page = http_get(url).decode("utf-8", "replace")
+            try:
+                page = http_get(url).decode("utf-8", "replace")
+            except Exception as error:  # keep the other categories going
+                log("skip category %s page %d: %s" % (cid, page_no, error))
+                break
             blocks = page.split("dict_detail_block")[1:]
             if not blocks:
                 break
@@ -787,7 +807,7 @@ def main(argv=None):
         for name, data in scel_data:
             try:
                 dictionary = parse_scel(data, name)
-            except ValueError as error:
+            except Exception as error:  # one bad dictionary must not abort the batch
                 log("skip %s: %s" % (name, error))
                 continue
             sources.append(dictionary)
