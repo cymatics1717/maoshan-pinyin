@@ -321,7 +321,8 @@ zh_simp:
 
 1. **简体拼音方案**：`maoshan_pinyin.schema.yaml` + 基础词库；`script_translator` +
    `simplifier`（t2s）+ `enable_completion` + `enable_user_dict`；`speller/algebra`
-   加入简拼、模糊音、ü/v 派生；打开 `max_sentences` 与 `contextual_suggestions`。
+   加入简拼、ü/v 派生（模糊音默认关闭）；打开 `max_sentences` 与
+   `contextual_suggestions`。
 2. **搜狗词库导入**：官方可下载的是细胞词库 `.scel`（格式：0x1540 魔数、拼音表、
    词组表，每条含词语/拼音索引/排序值），转成 `词语\t拼音\t权重` 并合并进主词典。
    搜狗主词库 `sgim_sys.bin` 是私有容器格式（头部明文，正文压缩/加密），

@@ -33,6 +33,7 @@ engine:
     - ascii_composer
     - recognizer
     - maoshan_predictor
+    - maoshan_editor
     - key_binder
     - speller
     - punctuator
@@ -95,7 +96,8 @@ translator:
 predictor:
   db: maoshan_pinyin.assoc.txt
   max_candidates: 5
-  max_iterations: 2
+  # 0 = 不限制联想链长度（微软拼音式连续联想）
+  max_iterations: 0
   max_entries: 64
 
 punctuator:

@@ -73,6 +73,8 @@ scripts/deploy.sh ~/.config/ibus/rime
 
 并把 `maoshan_pinyin` 设为当前方案（`rime_deployer --set-active-schema`）。
 
+安装了新的插件 `.so` 之后需要重启 ibus（`ibus restart`），引擎进程才会加载新插件。
+
 部署产物（词库规模约 117 万条时）：
 
 - `maoshan_pinyin.table.bin`：约 48 MB

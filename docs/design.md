@@ -6,6 +6,7 @@
 |---|---|---|---|
 | `maoshan_predictor` | processor | `src/predictor.*` | 上屏后创建 `prediction` 段 |
 | `maoshan_predict_translator` | translator | `src/predict_translator.*` | 把联想候选放进候选区 |
+| `maoshan_editor` | processor | `src/maoshan_editor.*` | 微软拼音式回车：先关候选窗、保留拼音 |
 | （内部）`PredictEngine` | 共享对象 | `src/predict_engine.*` | 每个方案一份联想引擎 |
 | （内部）`PredictDb` | 数据对象 | `src/predict_db.*` | 联想表加载、查询与学习 |
 
@@ -41,10 +42,20 @@ maoshan_predict_translator（处理带 prediction 标签的段）
 ### Predictor 的状态
 
 - 只在组合为空、`prediction` 开关打开时工作；
-- 退格 / Esc：清空联想，移除 prediction 段，并抑制本次重新联想；
-- 连续选择联想候选时，`max_iterations` 限制链式联想次数；
+- 空格上屏当前高亮的联想词（与普通候选一致，微软拼音式）；`Tab` 不占用；
+- 回车 / 退格 / Esc：关闭联想候选窗，移除 prediction 段，并抑制本次重新联想；
+- 连续选择联想候选时，`max_iterations` 限制链式联想次数；默认 `0` 表示不限制，
+  与微软拼音一样可以一路联想下去，普通上屏后计数清零；
 - 标点、原始输入（`raw`）、直通按键（`thru`）会打断联想；
 - 用 `self_updating_` 标志防止在创建 prediction 段时递归触发自己。
+
+### 编辑器按键
+
+- 空格 / 数字键：上屏高亮或对应候选；
+- 上下键：在候选间移动；
+- 回车：关闭候选窗但保留已输入的拼音，可以继续编辑；候选窗已关闭时再按回车
+  才上屏原始输入；
+- Esc：清空拼音。
 
 ### 联想表的查询顺序
 
@@ -88,7 +99,7 @@ translator:
 predictor:
   db: maoshan_pinyin.assoc.txt
   max_candidates: 5
-  max_iterations: 2
+  max_iterations: 0          # 0 = 不限联想链长度
   max_entries: 64
 ```
 

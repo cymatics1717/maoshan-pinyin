@@ -38,13 +38,16 @@ ProcessResult Predictor::ProcessKeyEvent(const KeyEvent& key_event) {
     return kNoop;
   }
   int keycode = key_event.keycode();
-  if (keycode == XK_BackSpace || keycode == XK_Escape) {
+  Context* ctx = engine_->context();
+  bool prediction_active = !ctx->composition().empty() &&
+                           ctx->composition().back().HasTag("prediction");
+  // Like Microsoft Pinyin: space selects the highlighted suggestion (handled
+  // by express_editor), Enter closes the suggestion window without selecting.
+  if (keycode == XK_BackSpace || keycode == XK_Escape || keycode == XK_Return) {
     last_action_ = kDelete;
     predict_engine_->Clear();
     iteration_counter_ = 0;
-    Context* ctx = engine_->context();
-    if (!ctx->composition().empty() &&
-        ctx->composition().back().HasTag("prediction")) {
+    if (prediction_active) {
       ctx->Clear();
       return kAccepted;
     }
@@ -86,6 +89,9 @@ void Predictor::OnContextUpdate(Context* ctx) {
       }
       return;
     }
+  } else {
+    // A normal commit starts a new chained-prediction run.
+    iteration_counter_ = 0;
   }
   // Learn the transition between consecutive committed segments.
   if (last_commit.text != last_commit_text_) {
