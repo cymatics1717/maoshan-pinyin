@@ -13,7 +13,7 @@ schema:
     - librime contributors
   description: |
     简体拼音输入方案。
-    支持全拼、简拼、模糊音、整句、用户词频学习与上屏联想。
+    支持全拼、简拼、整句、用户词频学习与上屏联想；模糊音默认关闭，可按需开启。
     可通过 tools/sogou_dict.py 导入搜狗细胞词库。
 
 switches:
@@ -72,14 +72,14 @@ speller:
     - derive/ong$/on/
     - derive/ao$/oa/
     - derive/([iu])a(o|ng?)$/a$1$2/
-    # 模糊音：可按需删减
-    - derive/^zh/z/
-    - derive/^ch/c/
-    - derive/^sh/s/
-    - derive/^l/n/
-    - derive/^n/l/
-    - derive/([aeiou])n$/$1ng/
-    - derive/([aeiou])ng$/$1n/
+    # 模糊音：默认关闭，需要时取消对应规则的注释
+    # - derive/^zh/z/
+    # - derive/^ch/c/
+    # - derive/^sh/s/
+    # - derive/^l/n/
+    # - derive/^n/l/
+    # - derive/([aeiou])n$/$1ng/
+    # - derive/([aeiou])ng$/$1n/
 
 translator:
   dictionary: maoshan_pinyin

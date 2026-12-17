@@ -2,7 +2,7 @@
 
 面向简体中文的 Rime 拼音方案与扩展插件。
 
-- **拼音方案 `maoshan_pinyin`**：全拼、简拼、模糊音、整句、用户词频学习、前缀补全；
+- **拼音方案 `maoshan_pinyin`**：全拼、简拼、整句、用户词频学习、前缀补全（模糊音默认关闭，可按需开启）；
 - **上屏联想**：`maoshan_predictor` + `maoshan_predict_translator`，静态联想表
   与用户历史学习；
 - **搜狗词库导入**：官网词库下载、`.deb` / `.apk` 安装包提取、`.scel` 解析；
@@ -49,7 +49,7 @@ scripts/build.sh
 # 2. 安装插件（默认安装到 /usr/local/lib/rime-plugins）
 sudo cmake --install build
 
-# 3. 导入词库（可选）
+# 3. 导入词库（可选；下载内容缓存在 build/sogou-cache，--refresh 可强制更新）
 scripts/import-sogou.sh --top 50 --top-words 20
 scripts/import-sogou.sh --category 数学 --category 物理 --category 计算机
 

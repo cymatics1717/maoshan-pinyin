@@ -96,9 +96,9 @@ predictor:
 
 - 简拼（首字母、`zh/ch/sh` → `z/c/s`）；
 - `ü`/`v`、`ue`/`ve`、`un`/`uen`、`ui`/`uei`、`iu`/`iou` 等派生；
-- 模糊音：`zh/z`、`ch/c`、`sh/s`、`n/l`、`an/ang`、`en/eng`、`in/ing`。
+- 可选的模糊音：`zh/z`、`ch/c`、`sh/s`、`n/l`、`an/ang`、`en/eng`、`in/ing`。
 
-模糊音规则会让 prism 变大；如果不需要，删掉 `# 模糊音` 后面的规则即可。
+模糊音默认关闭。模糊音规则会让 prism 变大，需要时取消 `# 模糊音` 后面规则的注释即可。
 
 ## 词库结构
 

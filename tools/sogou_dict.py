@@ -30,11 +30,16 @@ Usage
     python3 sogou_dict.py --id 4 --out .
     python3 sogou_dict.py --scel 成语俗语.scel --merge --out .
 
+Downloaded dictionaries are cached (default ``~/.cache/sogou-dict``) and
+reused on the next run; ``--refresh`` re-downloads, ``--no-cache`` disables
+the cache.
+
 The script uses only the Python standard library.
 """
 
 import argparse
 import datetime
+import hashlib
 import html
 import io
 import math
@@ -122,6 +127,38 @@ def http_get(url, timeout=60, retries=3):
             log("download failed (%d/%d): %s" % (attempt + 1, retries, error))
             time.sleep(1 + attempt)
     raise last_error
+
+
+def default_cache_dir():
+    base = os.environ.get("SOGOU_DICT_CACHE")
+    if base:
+        return base
+    base = (os.environ.get("XDG_CACHE_HOME")
+            or os.path.join(os.path.expanduser("~"), ".cache"))
+    return os.path.join(base, "sogou-dict")
+
+
+def cache_path(cache_dir, url):
+    digest = hashlib.sha256(url.encode("utf-8")).hexdigest()
+    return os.path.join(cache_dir, digest + ".scel")
+
+
+def download_cached(url, cache_dir=None, refresh=False):
+    """Downloads url, reusing a previously cached copy when possible."""
+    path = cache_path(cache_dir, url) if cache_dir else None
+    if path and not refresh and os.path.exists(path):
+        log("cache hit: %s" % url)
+        with open(path, "rb") as fp:
+            return fp.read()
+    data = http_get(url)
+    if path:
+        os.makedirs(cache_dir, exist_ok=True)
+        tmp = path + ".part"
+        with open(tmp, "wb") as fp:
+            fp.write(data)
+        os.replace(tmp, path)
+        log("cached: %s" % url)
+    return data
 
 
 # ---------------------------------------------------------------------------
@@ -263,7 +300,7 @@ def extract_apk(apk_path, dest):
 # ---------------------------------------------------------------------------
 
 
-def download_scel(dict_id=None, detail_url=None):
+def download_scel(dict_id=None, detail_url=None, cache_dir=None, refresh=False):
     detail_url = detail_url or "%s/dict/detail/index/%s" % (SOGOU_HOST, dict_id)
     page = http_get(detail_url).decode("utf-8", "replace")
     match = re.search(r'href="([^"]*download_cell\.php[^"]*)"', page) or \
@@ -275,7 +312,7 @@ def download_scel(dict_id=None, detail_url=None):
     params = urllib.parse.parse_qsl(query, keep_blank_values=True)
     url = DOWNLOAD_ENDPOINT + "?" + urllib.parse.urlencode(params)
     log("downloading %s" % url)
-    return http_get(url)
+    return download_cached(url, cache_dir, refresh)
 
 
 CATEGORY_LINK_RE = re.compile(
@@ -618,7 +655,7 @@ def collect_scel(args, workdir):
             scel_data.append((os.path.basename(path), fp.read()))
 
     if args.id or args.url:
-        data = download_scel(args.id, args.url)
+        data = download_scel(args.id, args.url, args.cache_dir, args.refresh)
         scel_data.append(("sogou-%s.scel" % (args.id or "url"), data))
 
     if args.top or args.top_words:
@@ -635,7 +672,8 @@ def collect_scel(args, workdir):
                 continue
             log("downloading %s" % entry["name"])
             try:
-                data = http_get(entry["url"])
+                data = download_cached(
+                    entry["url"], args.cache_dir, args.refresh)
             except Exception as error:
                 log("failed to download %s: %s" % (entry["name"], error))
                 continue
@@ -657,7 +695,8 @@ def collect_scel(args, workdir):
                 continue
             log("downloading %s" % entry["name"])
             try:
-                data = http_get(entry["url"])
+                data = download_cached(
+                    entry["url"], args.cache_dir, args.refresh)
             except Exception as error:
                 log("failed to download %s: %s" % (entry["name"], error))
                 continue
@@ -693,6 +732,14 @@ def main(argv=None):
                         help="dictionaries per category (default: 10)")
     parser.add_argument("--out", default="sogou-import",
                         help="output directory (default: sogou-import)")
+    parser.add_argument("--cache-dir", default=None, metavar="PATH",
+                        help="cache downloaded dictionaries in PATH "
+                             "(default: $SOGOU_DICT_CACHE or "
+                             "~/.cache/sogou-dict)")
+    parser.add_argument("--no-cache", action="store_true",
+                        help="always download and do not touch the cache")
+    parser.add_argument("--refresh", action="store_true",
+                        help="re-download dictionaries and update the cache")
     parser.add_argument("--max-assoc", type=int, default=12,
                         help="max association candidates per context")
     parser.add_argument("--max-contexts", type=int, default=20000,
@@ -708,6 +755,11 @@ def main(argv=None):
         parser.error(
             "give at least one of --deb, --apk, --scel, --id, --url, "
             "--top, --top-words, --category")
+
+    args.cache_dir = None if args.no_cache else (
+        args.cache_dir or default_cache_dir())
+    if args.cache_dir:
+        log("download cache: %s" % args.cache_dir)
 
     with tempfile.TemporaryDirectory(prefix="sogou-dict-") as workdir:
         scel_data, bin_files = collect_scel(args, workdir)
