@@ -1,0 +1,16 @@
+# Rime dictionary
+# encoding: utf-8
+#
+# 简体拼音主词库：基础常用字词 + 搜狗细胞词库导入表。
+#
+# 基础部分来自 rime/rime-pinyin-simp（Apache-2.0）。
+# 搜狗部分由 tools/sogou_dict.py 生成到 maoshan_pinyin.sogou.dict.yaml。
+#
+---
+name: maoshan_pinyin
+version: "1.0"
+sort: by_weight
+import_tables:
+  - maoshan_pinyin.base
+  - maoshan_pinyin.sogou
+...

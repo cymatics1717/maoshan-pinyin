@@ -1,0 +1,110 @@
+# Rime schema
+# encoding: utf-8
+#
+# 简体拼音：袖珍简化字拼音 + 搜狗词库导入 + 上屏联想。
+#
+# 基础方案来自 rime/rime-pinyin-simp（Apache-2.0）。
+#
+schema:
+  schema_id: maoshan_pinyin
+  name: 茅山拼音
+  version: "1.0"
+  author:
+    - librime contributors
+  description: |
+    简体拼音输入方案。
+    支持全拼、简拼、模糊音、整句、用户词频学习与上屏联想。
+    可通过 tools/sogou_dict.py 导入搜狗细胞词库。
+
+switches:
+  - name: ascii_mode
+    reset: 0
+    states: [ 中文, 西文 ]
+  - name: full_shape
+    states: [ 半角, 全角 ]
+  - name: ascii_punct
+    states: [ 。，, ．， ]
+  - name: prediction
+    states: [ 联想关, 联想开 ]
+    reset: 1
+
+engine:
+  processors:
+    - ascii_composer
+    - recognizer
+    - maoshan_predictor
+    - key_binder
+    - speller
+    - punctuator
+    - selector
+    - navigator
+    - express_editor
+  segmentors:
+    - ascii_segmentor
+    - matcher
+    - abc_segmentor
+    - punct_segmentor
+    - fallback_segmentor
+  translators:
+    - punct_translator
+    - maoshan_predict_translator
+    - script_translator
+  filters:
+    - uniquifier
+
+speller:
+  alphabet: zyxwvutsrqponmlkjihgfedcba
+  delimiter: " '"
+  algebra:
+    - erase/^hm$/
+    - erase/^m$/
+    - erase/^n$/
+    - erase/^ng$/
+    - abbrev/^([a-z]).+$/$1/
+    - abbrev/^([zcs]h).+$/$1/
+    - derive/^([nl])ue$/$1ve/
+    - derive/^([jqxy])u/$1v/
+    - derive/un$/uen/
+    - derive/ui$/uei/
+    - derive/iu$/iou/
+    - derive/([aeiou])ng$/$1gn/
+    - derive/([dtngkhrzcs])o(u|ng)$/$1o/
+    - derive/ong$/on/
+    - derive/ao$/oa/
+    - derive/([iu])a(o|ng?)$/a$1$2/
+    # 模糊音：可按需删减
+    - derive/^zh/z/
+    - derive/^ch/c/
+    - derive/^sh/s/
+    - derive/^l/n/
+    - derive/^n/l/
+    - derive/([aeiou])n$/$1ng/
+    - derive/([aeiou])ng$/$1n/
+
+translator:
+  dictionary: maoshan_pinyin
+  enable_completion: true
+  max_sentences: 3
+  sentence_cutoff_threshold: 0.05
+  contextual_suggestions: true
+  preedit_format:
+    - xform/([nl])v/$1ü/
+    - xform/([nl])ue/$1üe/
+    - xform/([jqxy])v/$1u/
+
+predictor:
+  db: maoshan_pinyin.assoc.txt
+  max_candidates: 5
+  max_iterations: 2
+  max_entries: 64
+
+punctuator:
+  import_preset: default
+
+key_binder:
+  import_preset: default
+
+recognizer:
+  import_preset: default
+  patterns:
+    punct: "^/([0-9]+[a-z]*|[a-z]+)$"

@@ -1,0 +1,16 @@
+# Rime dictionary
+# encoding: utf-8
+#
+# 搜狗细胞词库导入表。
+#
+# 由 tools/sogou_dict.py 生成，例如：
+#   python3 tools/sogou_dict.py --deb sogoupinyin_4.2.1.145_amd64.deb --out .
+#   python3 tools/sogou_dict.py --id 4 --out .
+#
+# 也可以手工粘贴 "词语<TAB>拼音<TAB>权重" 行。
+#
+---
+name: maoshan_pinyin.sogou
+version: "0.0"
+sort: by_weight
+...
