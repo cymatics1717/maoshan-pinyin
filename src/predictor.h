@@ -27,6 +27,7 @@ class Predictor : public Processor {
  protected:
   void OnSelect(Context* ctx);
   void OnContextUpdate(Context* ctx);
+  void OnAbort(Context* ctx);
   void PredictAndUpdate(Context* ctx, const string& context_query);
 
  private:
@@ -38,6 +39,7 @@ class Predictor : public Processor {
   an<PredictEngine> predict_engine_;
   connection select_connection_;
   connection update_connection_;
+  connection abort_connection_;
   string last_commit_text_;
   string previous_commit_text_;
 };

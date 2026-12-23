@@ -10,9 +10,7 @@
 namespace rime {
 namespace maoshan {
 
-// Microsoft Pinyin style Enter handling: the first Enter closes the candidate
-// window but keeps the typed pinyin for further editing; a later Enter (with
-// no menu left) falls through to express_editor and commits the raw input.
+// Microsoft Pinyin style Esc: Esc deletes the whole composition.
 class MaoshanEditor : public Processor {
  public:
   explicit MaoshanEditor(const Ticket& ticket);

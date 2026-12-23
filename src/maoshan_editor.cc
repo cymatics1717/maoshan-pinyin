@@ -20,26 +20,18 @@ ProcessResult MaoshanEditor::ProcessKeyEvent(const KeyEvent& key_event) {
       key_event.super()) {
     return kNoop;
   }
+  if (key_event.keycode() != XK_Escape) {
+    // Everything else (including Enter) falls through to the standard
+    // processors: express_editor commits the raw input on the first Enter,
+    // like Microsoft Pinyin.
+    return kNoop;
+  }
   Context* ctx = engine_->context();
-  int keycode = key_event.keycode();
-  if (keycode == XK_Escape) {
-    // Microsoft Pinyin deletes the whole composition on Esc.
-    if (!ctx->IsComposing()) {
-      return kNoop;
-    }
-    ctx->Clear();
-    return kAccepted;
-  }
-  if (keycode != XK_Return) {
+  // Microsoft Pinyin deletes the whole composition on Esc.
+  if (!ctx->IsComposing()) {
     return kNoop;
   }
-  if (ctx->input().empty() || !ctx->HasMenu()) {
-    // Nothing to close; let express_editor commit the raw input.
-    return kNoop;
-  }
-  // Close the candidate window but keep the pinyin editable. Typing another
-  // key rebuilds the menu; pressing Enter again commits the raw input.
-  ctx->composition().back().menu.reset();
+  ctx->Clear();
   return kAccepted;
 }
 

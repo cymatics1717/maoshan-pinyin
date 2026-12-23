@@ -1,0 +1,9 @@
+# ibus-rime 前端设置。
+#
+# 输入框里显示正在输入的拼音（composition），而不是转换后的汉字预览
+# （preview）。Windows 拼音和 macOS 拼音在选词之前都只显示拼音，汉字只出现
+# 在候选窗中；preview 模式会让尚未上屏的词看起来已经被上屏。
+#
+# 部署到 Rime 用户目录后需要重新部署（rime_deployer）并重启 ibus 才会生效。
+patch:
+  style/preedit_style: composition

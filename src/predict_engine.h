@@ -18,20 +18,19 @@ struct Ticket;
 
 namespace maoshan {
 
-// Shared per-schema association engine. Both the predictor processor and the
-// predict translator talk to the same instance so that a lookup is done once.
+// Shared per-schema association database. The engine keeps no per-session
+// state: the predictor and the predict translator both look candidates up
+// from the context that owns the prediction segment, so suggestions are never
+// shared between windows.
 class PredictEngine : public Class<PredictEngine, const Ticket&> {
  public:
   PredictEngine(an<PredictDb> db, int max_candidates, int max_iterations);
   ~PredictEngine();
 
-  bool Predict(Context* ctx, const string& context_query);
+  const vector<AssocEntry>* Lookup(const string& context) const;
   void Learn(const string& context, const string& word);
-  void Clear();
   void CreatePredictSegment(Context* ctx) const;
 
-  const vector<AssocEntry>* candidates() const { return candidates_; }
-  const string& query() const { return query_; }
   int max_candidates() const { return max_candidates_; }
   int max_iterations() const { return max_iterations_; }
 
@@ -39,8 +38,6 @@ class PredictEngine : public Class<PredictEngine, const Ticket&> {
   an<PredictDb> db_;
   int max_candidates_;
   int max_iterations_;
-  string query_;
-  const vector<AssocEntry>* candidates_ = nullptr;
 };
 
 class PredictEngineComponent : public PredictEngine::Component {

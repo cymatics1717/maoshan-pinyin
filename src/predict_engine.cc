@@ -30,25 +30,15 @@ PredictEngine::~PredictEngine() {
   }
 }
 
-bool PredictEngine::Predict(Context* ctx, const string& context_query) {
-  if (auto* candidates = db_->Lookup(context_query)) {
-    query_ = context_query;
-    candidates_ = candidates;
-    return true;
-  }
-  Clear();
-  return false;
+const vector<AssocEntry>* PredictEngine::Lookup(
+    const string& context_query) const {
+  return db_ ? db_->Lookup(context_query) : nullptr;
 }
 
 void PredictEngine::Learn(const string& context, const string& word) {
   if (db_) {
     db_->Learn(context, word);
   }
-}
-
-void PredictEngine::Clear() {
-  query_.clear();
-  candidates_ = nullptr;
 }
 
 void PredictEngine::CreatePredictSegment(Context* ctx) const {

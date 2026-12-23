@@ -23,6 +23,10 @@ cp "$ROOT/data/maoshan_pinyin.schema.yaml" \
    "$ROOT/data/maoshan_pinyin.base.dict.yaml" \
    "$USER_DIR/"
 
+# ibus-rime frontend: show the pinyin being typed in the input field instead
+# of a preview of the converted text (Windows / macOS Pinyin style).
+cp "$ROOT/data/ibus_rime.custom.yaml" "$USER_DIR/"
+
 if [ -f "$GEN_DIR/maoshan_pinyin.sogou.dict.yaml" ]; then
   cp "$GEN_DIR/maoshan_pinyin.sogou.dict.yaml" "$USER_DIR/"
 else
@@ -33,6 +37,12 @@ if [ -f "$GEN_DIR/maoshan_pinyin.assoc.txt" ]; then
   cp "$GEN_DIR/maoshan_pinyin.assoc.txt" "$USER_DIR/"
 else
   cp "$ROOT/data/maoshan_pinyin.assoc.txt" "$USER_DIR/"
+fi
+
+# Character-bigram language model for sentence making (tools/build_lm.py).
+LM_DIR=${LM_DIR:-"$ROOT/build/lm"}
+if [ -f "$LM_DIR/maoshan_pinyin.lm.txt" ]; then
+  cp "$LM_DIR/maoshan_pinyin.lm.txt" "$USER_DIR/"
 fi
 
 echo "Deployed Maoshan Pinyin to $USER_DIR"

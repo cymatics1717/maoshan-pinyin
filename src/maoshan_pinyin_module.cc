@@ -6,6 +6,7 @@
 #include <rime/registry.h>
 #include <rime_api.h>
 
+#include "grammar.h"
 #include "maoshan_editor.h"
 #include "predict_engine.h"
 #include "predict_translator.h"
@@ -21,6 +22,7 @@ static void rime_maoshan_pinyin_initialize() {
   r.Register("maoshan_editor", new MaoshanEditorComponent());
   r.Register("maoshan_predict_translator",
              new PredictTranslatorComponent(engine_factory));
+  r.Register("grammar", new MaoshanGrammarComponent());
 }
 
 static void rime_maoshan_pinyin_finalize() {}

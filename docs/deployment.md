@@ -73,6 +73,19 @@ scripts/deploy.sh ~/.config/ibus/rime
 
 并把 `maoshan_pinyin` 设为当前方案（`rime_deployer --set-active-schema`）。
 
+### 输入框显示拼音
+
+`scripts/deploy.sh` 还会把 `data/ibus_rime.custom.yaml` 复制到用户目录：
+
+```yaml
+patch:
+  style/preedit_style: composition
+```
+
+ibus-rime 默认的 `preview` 会把转换后的汉字直接画在输入框里，看起来像已经上屏；
+`composition` 则和 Windows / macOS 拼音一样，输入框里只显示拼音，汉字只在候选窗
+中出现。修改后需要重启 ibus 才会生效。
+
 安装了新的插件 `.so` 之后需要重启 ibus（`ibus restart`），引擎进程才会加载新插件。
 
 部署产物（词库规模约 117 万条时）：

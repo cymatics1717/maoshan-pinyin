@@ -6,6 +6,7 @@
 - **微软拼音式按键**：空格选词、回车先保留拼音再上屏、Esc 清空、联想可连续上屏；
 - **上屏联想**：`maoshan_predictor` + `maoshan_predict_translator`，静态联想表
   与用户历史学习；
+- **整句分词**：字符二元语言模型（`grammar` 组件）给整句候选重新打分；
 - **搜狗词库导入**：官网词库下载、`.deb` / `.apk` 安装包提取、`.scel` 解析；
 - 文档、脚本和测试都在本仓库内，可独立于 librime 源码树构建。
 
@@ -14,9 +15,10 @@
 ```
 maoshan-pinyin/
 ├── CMakeLists.txt              同时支持独立构建和作为 librime 内嵌插件构建
-├── src/                        联想组件与模块注册
+├── src/                        联想、语言模型组件与模块注册
 ├── data/                       方案、主词典、基础词库、联想表占位
 ├── tools/sogou_dict.py         搜狗词库下载/解析/导入
+├── tools/build_lm.py           生成整句分词用的字符二元语言模型
 ├── scripts/
 │   ├── build.sh                独立构建
 │   ├── import-sogou.sh         导入搜狗词库到 build/sogou

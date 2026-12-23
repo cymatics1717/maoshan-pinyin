@@ -80,9 +80,20 @@ else()
       src ${RIME_INCLUDE_DIRS})
     target_link_libraries(predict_db_test PRIVATE ${Rime_LIBRARIES})
     add_test(NAME predict_db_test COMMAND predict_db_test)
+
+    add_executable(grammar_test
+      tests/grammar_test.cc
+      src/grammar.cc)
+    target_include_directories(grammar_test PRIVATE
+      src ${RIME_INCLUDE_DIRS})
+    target_link_libraries(grammar_test PRIVATE ${Rime_LIBRARIES})
+    add_test(NAME grammar_test COMMAND grammar_test)
   endif()
 endif()
 
 install(DIRECTORY data/
   DESTINATION ${CMAKE_INSTALL_DATADIR}/${RIME_DATA_DIR}
-  FILES_MATCHING PATTERN "*.yaml" PATTERN "*.txt")
+  FILES_MATCHING PATTERN "*.yaml" PATTERN "*.txt"
+  # Frontend settings; deployed to the user directory by scripts/deploy.sh,
+  # not installed system-wide.
+  PATTERN "ibus_rime.custom.yaml" EXCLUDE)

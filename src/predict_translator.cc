@@ -5,6 +5,8 @@
 #include "predict_translator.h"
 
 #include <rime/candidate.h>
+#include <rime/context.h>
+#include <rime/engine.h>
 #include <rime/segmentation.h>
 #include <rime/translation.h>
 
@@ -20,7 +22,14 @@ an<Translation> PredictTranslator::Query(const string& /*input*/,
   if (!predict_engine_ || !segment.HasTag("prediction")) {
     return nullptr;
   }
-  const vector<AssocEntry>* candidates = predict_engine_->candidates();
+  // Read the query from this session's own commit history. The engine is
+  // shared between windows, so it must not cache the last lookup.
+  Context* ctx = engine_ ? engine_->context() : nullptr;
+  if (!ctx || ctx->commit_history().empty()) {
+    return nullptr;
+  }
+  const vector<AssocEntry>* candidates =
+      predict_engine_->Lookup(ctx->commit_history().back().text);
   if (!candidates || candidates->empty()) {
     return nullptr;
   }
